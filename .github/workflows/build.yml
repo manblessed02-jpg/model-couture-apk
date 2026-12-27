@@ -54,15 +54,15 @@ jobs:
           import json, pathlib
           p = pathlib.Path("web/manifest.json")
           m = json.loads(p.read_text(encoding="utf-8"))
-          m["name"] = "Mod'el — Haute Couture"
+          m["name"] = "Mod'el"
           m["short_name"] = "Mod'el"
-          m["description"] = "Patronage sur mesure, analyse photo IA, rendez-vous et suivi clients."
+          m["description"] = "Haute couture, patronage sur mesure et gestion d'atelier."
           m["background_color"] = "#FAF7F2"
           m["theme_color"] = "#C45B19"
           p.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
           idx = pathlib.Path("web/index.html")
           h = idx.read_text(encoding="utf-8")
-          h = h.replace("<title>model_couture</title>", "<title>Mod'el — Haute Couture</title>")
+          h = h.replace("<title>model_couture</title>", "<title>Mod'el</title>")
           idx.write_text(h, encoding="utf-8")
           PYEOF
 
@@ -85,13 +85,13 @@ jobs:
         run: |
           cd app_src/model_couture
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ../../MODEL_v1.0.1.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../../Model_v1.0.1.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MODEL_v1.0.1_APK
-          path: MODEL_v1.0.1.apk
+          name: Model_v1.0.1_APK
+          path: Model_v1.0.1.apk
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
@@ -99,7 +99,7 @@ jobs:
           tag_name: v1.0.1
           name: Mod'el v1.0.1
           make_latest: true
-          files: MODEL_v1.0.1.apk
+          files: Model_v1.0.1.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
