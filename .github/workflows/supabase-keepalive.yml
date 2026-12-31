@@ -1,0 +1,27 @@
+name: Keep Supabase Parole Active
+
+on:
+  schedule:
+    # S'exécute automatiquement tous les 3 jours à 8h00 (heure d'Abidjan / UTC)
+    - cron: '0 8 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Envoyer un signe de vie à Supabase (sans consommer Gemini)
+        run: |
+          echo "Ping de analyze-garment..."
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" -X OPTIONS \
+            "https://pictutgkvztnnewxrwyl.supabase.co/functions/v1/analyze-garment" \
+            -H "apikey: sb_publishable_ClBPrkIGrWTYNrF4g_NGfQ_xBqB4PKI" \
+            -H "Authorization: Bearer sb_publishable_ClBPrkIGrWTYNrF4g_NGfQ_xBqB4PKI")
+          echo "Statut HTTP reçu : $CODE"
+
+          echo "Ping de gemini-assistant..."
+          CODE2=$(curl -s -o /dev/null -w "%{http_code}" -X OPTIONS \
+            "https://pictutgkvztnnewxrwyl.supabase.co/functions/v1/gemini-assistant" \
+            -H "apikey: sb_publishable_ClBPrkIGrWTYNrF4g_NGfQ_xBqB4PKI" \
+            -H "Authorization: Bearer sb_publishable_ClBPrkIGrWTYNrF4g_NGfQ_xBqB4PKI")
+          echo "Statut HTTP reçu : $CODE2"
