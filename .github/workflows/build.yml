@@ -22,7 +22,7 @@ jobs:
         run: |
           rm -rf app_src
           mkdir -p app_src
-          unzip -o MODEL_COUTURE_source_v1.0.0.zip -d app_src
+          unzip -o MODEL_COUTURE_source_v1.0.1.zip -d app_src
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -64,38 +64,6 @@ jobs:
           h = idx.read_text(encoding="utf-8")
           h = h.replace("<title>model_couture</title>", "<title>Mod'el — Haute Couture</title>")
           idx.write_text(h, encoding="utf-8")
-
-          # Correctif Lint Android (évite le crash lintVitalRelease sur GitHub Actions)
-          gp = pathlib.Path("android/gradle.properties")
-          if gp.exists():
-              gt = gp.read_text(encoding="utf-8")
-              if "org.gradle.jvmargs=" in gt:
-                  gt = "\n".join("org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" if l.startswith("org.gradle.jvmargs=") else l for l in gt.splitlines())
-              else:
-                  gt += "\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n"
-              gp.write_text(gt, encoding="utf-8")
-
-          kts = pathlib.Path("android/app/build.gradle.kts")
-          if kts.exists():
-              kt = kts.read_text(encoding="utf-8")
-              if "checkReleaseBuilds" not in kt:
-                  kt = kt.replace(
-                      "android {",
-                      "android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n",
-                      1,
-                  )
-                  kts.write_text(kt, encoding="utf-8")
-
-          gr = pathlib.Path("android/app/build.gradle")
-          if gr.exists():
-              grt = gr.read_text(encoding="utf-8")
-              if "checkReleaseBuilds" not in grt:
-                  grt = grt.replace(
-                      "android {",
-                      "android {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n",
-                      1,
-                  )
-                  gr.write_text(grt, encoding="utf-8")
           PYEOF
 
       - name: Install dependencies
@@ -117,15 +85,15 @@ jobs:
         run: |
           cd app_src/model_couture
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ../../MODEL_COUTURE_v1.0.0.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../../MODEL_COUTURE_v1.0.1.apk
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Mod'el v1.0.0
+          tag_name: v1.0.1
+          name: Mod'el v1.0.1
           make_latest: true
-          files: MODEL_COUTURE_v1.0.0.apk
+          files: MODEL_COUTURE_v1.0.1.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
